@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ML5- Imágenes</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.10/p5.min.js"></script>
+  <script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
+
+  
+</head>
+<body>
+  
+<script>
+  //Objeto que permitirá el reconocimiento
+let classifier;
+
+//Objeto que contendra referenciada la imagen a clasificar
+let img;
+
+// Variables para alamacenar resultados
+//label      : etiqueta(ejemplo gato, león)
+//confidence : confianza (aceptación porcentual)
+let label = "";
+let confidence = "";
+
+//1. preload (precarga) - función ml5
+function preload() {
+  //MobileNet = modelo básico entrenado de reconocimiento  
+  classifier = ml5.imageClassifier("MobileNet");
+  //Referenciar imagen física a identificar
+  img = loadImage("images/objeto2.jpg");
+}
+
+//2. configuración - función ml5
+function setup() {
+  //Cnvas = lienzo (renderizar, pintar) 
+  createCanvas(400, 400);
+  // Se pasa la imagen para su clasificación, el resultado > función
+  classifier.classify(img, gotResult);
+  //Renderizar la imagen JPG en el canvas
+  image(img, 0, 0, width, height);
+}
+
+// Callback function 
+//results es un arreglo de 3 elementos
+function gotResult(results) {
+  // Mostrar resultado en consola
+  console.log(results);
+
+  // Mostrar resultado en el canvas
+  fill(255);
+  stroke(0);
+  textSize(18); 
+  label = "Etiqueta: " + results[0].label;
+  confidence = "Confianza: " + nf(results[0].confidence, 0, 2);
+  //La funcipon text, renderiza el contenido en el CANVAS
+  text(label, 10, 360);
+  text(confidence, 10, 380);
+}
+
+</script>
+  
+</body>
+</html>
