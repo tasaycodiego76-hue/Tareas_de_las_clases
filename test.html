@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analizando modelo creado</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.1.9/p5.min.js"></script>
+    <script src="https://unpkg.com/ml5@0.12.2/dist/ml5.min.js"></script>
+
+</head>
+<body>
+
+  <style>
+    body{
+      background-color: antiquewhite;
+    }
+  </style>
+  
+
+  <script>
+
+let shapeClassifier
+let canvas 
+let resultDiv
+let inputImage //puente (controlador)
+let clearButton
+
+//PASO 1
+function setup(){
+
+  canvas = createCanvas(400, 400)
+
+  let options = {
+    inputs  : [64, 64, 4],
+    task    :  'imageClassification'
+  }
+
+  shapeClassifier = ml5.neuralNetwork(options)
+
+  //uUbicación física del modelo
+  const modelDetails = {
+    model    : 'mymodel/model.json',
+    metadata : 'mymodel/model_meta.json',
+    weights  : 'mymodel/model.weights.bin'
+  }
+
+  background(255)
+
+  clearButton = createButton('Limpiar')
+  clearButton.mousePressed(cleanCanvas)
+
+  resultDiv = createDiv('Modelo cargado correctamente')
+
+  //Necesitamos un controlador/puente/intermediario:
+  //Canvas > Objeto > Modelo
+  inputImage = createGraphics(64, 64)
+  shapeClassifier.load(modelDetails, modelLoaded)
+}
+
+//PASO 2
+function modelLoaded(){
+  //Modelo preparado - iniciará la clasificación
+  classifyImage()
+}
+
+//PASO 3
+
+function classifyImage(){
+
+  //REESCALAR IMAGEN - MODELO LO PUEDA PROCESAR
+  //El objeto imagen tomará la información del CANVAS
+  inputImage.copy(canvas,0 , 0, 400, 400, 0, 0, 64, 64)
+
+  shapeClassifier.classify({ image: inputImage}, goResults)
+}
+
+function goResults(err, result){
+  if(err){
+    console.error(err)
+    return;
+  }
+
+  let label = result[0].label
+  let confidence = result[0].confidence
+   resultDiv.html(label + ':' + confidence)
+
+   classifyImage()
+}
+
+function cleanCanvas(){
+  background(255)
+}
+
+function draw(){
+  if (mouseIsPressed){
+    strokeWeight(8)
+    line(mouseX, mouseY, pmouseX, pmouseY)
+  }
+}
+
+  </script>
+
+</body>
+</html>
